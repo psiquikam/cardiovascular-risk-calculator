@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardioRisk - Calculadora de Riesgo Cardiovascular</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <i class="fas fa-heartbeat"></i>
+                <h1>Cardio<span>Risk</span></h1>
+            </div>
+            <p>Calculadora de riesgo cardiovascular basada en modelos SCORE2 (Europa) y ASCVD (EE.UU.)</p>
+        </header>
+
+        <div class="main-content">
+            <!-- Panel izquierdo - Formulario -->
+            <div class="form-panel">
+                <h2><i class="fas fa-user-injured"></i> Datos del Paciente</h2>
+                
+                <!-- Selector de modelo -->
+                <div class="model-selector">
+                    <button id="model-score2" class="active"><i class="fas fa-flag-europe"></i> SCORE2</button>
+                    <button id="model-ascvd"><i class="fas fa-flag-usa"></i> ASCVD</button>
+                </div>
+                
+                <!-- Formulario -->
+                <form id="patient-form">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="age">Edad</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="age" min="18" max="120" value="55" required>
+                                <span>años</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="sex">Sexo</label>
+                            <select id="sex">
+                                <option value="male">Hombre</option>
+                                <option value="female">Mujer</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="systolic_bp">Presión Arterial Sistólica</label>
+                        <div class="input-with-unit">
+                            <input type="number" id="systolic_bp" min="70" max="250" value="140" required>
+                            <span>mmHg</span>
+                        </div>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="total_cholesterol">Colesterol Total</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="total_cholesterol" min="100" max="400" value="200" required>
+                                <span>mg/dL</span>
+                            </div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="hdl_cholesterol">Colesterol HDL</label>
+                            <div class="input-with-unit">
+                                <input type="number" id="hdl_cholesterol" min="10" max="100" value="50" required>
+                                <span>mg/dL</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Campos específicos para ASCVD -->
+                    <div id="ascvd-fields" class="hidden">
+                        <div class="form-group">
+                            <label for="race">Raza</label>
+                            <select id="race">
+                                <option value="white">Blanca</option>
+                                <option value="african_american">Afroamericana</option>
+                                <option value="hispanic">Hispana</option>
+                                <option value="asian">Asiática</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input type="checkbox" id="on_htn_treatment">
+                            <label for="on_htn_treatment">¿En tratamiento para hipertensión?</label>
+                        </div>
+                    </div>
+                    
+                    <!-- Factores de riesgo -->
+                    <div class="risk-factors">
+                        <div class="form-check">
+                            <input type="checkbox" id="is_smoker">
+                            <label for="is_smoker">Fumador actual</label>
+                        </div>
+                        
+                        <div class="form-check">
+                            <input type="checkbox" id="has_diabetes">
+                            <label for="has_diabetes">Diagnóstico de diabetes</label>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="calculate-btn">
+                        <i class="fas fa-calculator"></i> Calcular Riesgo Cardiovascular
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Panel derecho - Resultados -->
+            <div class="results-panel">
+                <h2><i class="fas fa-chart-line"></i> Resultado del Cálculo</h2>
+                
+                <div id="empty-state" class="empty-state">
+                    <i class="fas fa-heartbeat"></i>
+                    <h3>Esperando datos del paciente</h3>
+                    <p>Complete el formulario para calcular el riesgo cardiovascular</p>
+                </div>
+                
+                <div id="result-container" class="hidden">
+                    <div class="risk-summary">
+                        <div class="risk-value">
+                            <span id="risk-percentage">0%</span>
+                            <span id="risk-category">Bajo</span>
+                        </div>
+                        <p>Riesgo a 10 años</p>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="risk-chart"></canvas>
+                    </div>
+                    
+                    <div class="interpretation">
+                        <h3><i class="fas fa-info-circle"></i> Interpretación</h3>
+                        <p id="risk-interpretation">El riesgo cardiovascular bajo indica una probabilidad menor al 5% de sufrir un evento cardiovascular en los próximos 10 años.</p>
+                    </div>
+                    
+                    <div class="recommendations">
+                        <h3><i class="fas fa-clipboard-list"></i> Recomendaciones</h3>
+                        <ul id="risk-recommendations">
+                            <li><i class="fas fa-check-circle"></i> Mantener una dieta saludable</li>
+                            <li><i class="fas fa-check-circle"></i> Realizar ejercicio regularmente</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="disclaimer">
+                    <p><i class="fas fa-exclamation-triangle"></i> Esta calculadora proporciona estimaciones basadas en modelos estadísticos. No reemplaza el juicio clínico profesional.</p>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Versión 1.0.0 | <i class="fas fa-code-branch"></i> <a href="https://github.com/psiquikam/cardiovascular-risk-calculator" target="_blank">Ver en GitHub</a></p>
+            <p>Desarrollado con <i class="fas fa-heart"></i> para profesionales de la salud</p>
+        </footer>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
