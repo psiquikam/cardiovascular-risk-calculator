@@ -1,0 +1,13 @@
+# Archivos generados por el sistema
+.DS_Store
+Thumbs.db
+
+# Archivos de entorno
+.env
+
+# Dependencias
+node_modules/
+
+# Archivos de compilación
+dist/
+build/
